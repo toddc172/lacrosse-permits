@@ -1,5 +1,7 @@
 import {READER_HTML} from './reader.mjs';
 const encoder=new TextEncoder();
+const SEARCH_POLICY='property-only-v1';
+function cacheKey(request){const u=new URL(request.url);u.pathname='/__property_only_v1'+u.pathname;return new Request(u.toString(),{method:'GET'});}
 const fail=message=>{throw Object.assign(new Error(message),{status:400});};
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
 const encode=value=>btoa(JSON.stringify(value)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -27,7 +29,8 @@ export async function buildQuery(params){
   const tokens=criteria.q.normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu)||[];
   if(!tokens.length||tokens.length>12)fail('Enter up to 12 search words.');
   if(tokens.every(t=>t.length<2))fail('Enter at least two letters or digits.');
-  where.push('t.rowid IN (SELECT rowid FROM transfer_search WHERE transfer_search MATCH ?)');
+  where.push('t.rowid IN (SELECT rowid FROM transfer_property_search WHERE transfer_property_search MATCH ?)');
+  where.push("(SELECT value FROM settings WHERE name='property_search_policy')='property-only-v1'");
   bind.push(tokens.map(t=>'"'+t+'"*').join(' AND '));
  }
  const cursor=params.get('cursor');
@@ -43,7 +46,7 @@ export async function buildQuery(params){
  }
  const order=sort==='high'?'t.sale_price_cents DESC,t.recorded_date DESC,t.transfer_id DESC':sort==='old'?'t.recorded_date ASC,t.transfer_id ASC':'t.recorded_date DESC,t.transfer_id DESC';
  const sql='SELECT t.record_json,t.recorded_date,t.transfer_id,t.sale_price_cents FROM transfers t JOIN batches b ON b.id=t.batch_id WHERE '+where.join(' AND ')+' ORDER BY '+order+' LIMIT ?';
- bind.push(limit+1);return {sql,bind,scope,revision,limit};
+ bind.push(limit+1);return {sql,bind,scope,revision,limit,textSearch:Boolean(criteria.q.trim())};
 }
 
 export function pageResult(rows,plan){
@@ -63,23 +66,25 @@ export default {async fetch(request,env,ctx){
  try{
   if(url.pathname==='/metadata'){
    if(url.search)return send({error:'Unrecognized option.'},400);
-   if(typeof caches!=='undefined'){const cached=await caches.default.match(request);if(cached)return cached;}
+   if(typeof caches!=='undefined'){const cached=await caches.default.match(cacheKey(request));if(cached)return cached;}
    const row=await env.DB.prepare("SELECT value FROM settings WHERE name='public'").first();
    const response=send(JSON.parse(row.value));response.headers.set('Cache-Control','public, max-age=30');
-   if(typeof caches!=='undefined')ctx.waitUntil(caches.default.put(request,response.clone()));return response;
+   if(typeof caches!=='undefined')ctx.waitUntil(caches.default.put(cacheKey(request),response.clone()));return response;
   }
   const plan=await buildQuery(url.searchParams);
-  if(typeof caches!=='undefined'){const cached=await caches.default.match(request);if(cached)return cached;}
+  if(typeof caches!=='undefined'){const cached=await caches.default.match(cacheKey(request));if(cached)return cached;}
   // Revision checks around the query protect long exports against mixed
   // publication versions, including deployments during a pagination request.
   const result=await env.DB.batch([
    env.DB.prepare("SELECT value FROM settings WHERE name='public'"),
    env.DB.prepare(plan.sql).bind(...plan.bind),
-   env.DB.prepare("SELECT value FROM settings WHERE name='public'")]);
+   env.DB.prepare("SELECT value FROM settings WHERE name='public'"),
+   env.DB.prepare("SELECT value FROM settings WHERE name='property_search_policy'")]);
   if(result.some(r=>r.success===false))throw new Error('database');
+  if(plan.textSearch&&result[3]?.results?.[0]?.value!==SEARCH_POLICY)return send({error:'Property search is being updated. You can browse records using the other filters and try text search after indexing finishes.'},503);
   const before=JSON.parse(result[0].results[0].value).revision,after=JSON.parse(result[2].results[0].value).revision;
   if(before!==plan.revision||after!==before)return send({error:'The database changed. Refresh the search and try again.'},409);
   const response=send(pageResult(result[1].results,plan));response.headers.set('Cache-Control','public, max-age=30');
-  if(typeof caches!=='undefined')ctx.waitUntil(caches.default.put(request,response.clone()));return response;
+  if(typeof caches!=='undefined')ctx.waitUntil(caches.default.put(cacheKey(request),response.clone()));return response;
  }catch(error){return send({error:error.status===400?error.message:'Search is temporarily unavailable. Please try again.'},error.status===400?400:503);}
 }};

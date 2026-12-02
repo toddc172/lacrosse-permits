@@ -19,6 +19,7 @@ sys.path.insert(0,str(ROOT))
 from cloudflare_client import Cloudflare, NoRedirect, ServiceError, json_bytes
 from upload_contract import upload_metadata, utc, MAX_SOURCE, status_record
 from transfer_data import parse_report, validate_unique
+from property_search import ensure_property_search
 
 class BudgetPause(Exception): pass
 
@@ -55,7 +56,7 @@ def record_values(row,batch_id):
     amount=row['sale_price']
     cents=int(decimal.Decimal(amount)*100) if amount else None
     if cents is not None and abs(cents)>9007199254740991:raise ServiceError('price_out_of_range')
-    search=' '.join(row[k] for k in ['grantor_name','grantee_name','property_address_reported','parcel_number','municipality','county'])
+    search=' '.join(row[k] for k in ['property_address_reported','parcel_number','municipality','county'])
     return [row['id'],batch_id,row['county'],row['municipality'],row['recorded_date'],row['conveyance_type'],row['property_use'],row['parcel_number'],cents,json_bytes(row).decode().strip(),digest(row),search]
 
 def import_month(db,metadata,records,now):
@@ -183,11 +184,12 @@ def main():
     db=D1(api.account,os.environ.get('TRANSFERS_D1_DATABASE_ID',''),os.environ.get('TRANSFERS_D1_API_TOKEN',''),usage)
     try:
         if args.init:db.query(Path(__file__).with_name('schema.sql').read_text())
+        ensure_property_search(db)
         count=run_batches(api,db,args.mode,args.max_months,args.until_budget)
         report_coverage(db)
         print(f'D1 {args.mode}: activated {count} source months. Import usage: {db.usage["rows_read"]} rows read; {db.usage["rows_written"]} rows written today.')
     except BudgetPause:
-        print('D1 import paused at its conservative daily budget. Staged rows remain hidden and will resume after the UTC daily reset.')
+        print('D1 processing paused at its conservative daily budget. Indexing or staged imports resume after the UTC daily reset; run this workflow again after the reset or allow the next scheduled run.')
     except Exception as exc:
         print('D1 import stopped: '+(exc.code if isinstance(exc,ServiceError) else 'editorial_review_required'),file=sys.stderr)
         return 1

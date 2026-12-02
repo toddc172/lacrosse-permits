@@ -38,13 +38,14 @@ th:nth-child(1){width:13%}th:nth-child(2){width:23%}th:nth-child(3){width:27%}th
 }
 </style>
 <h1>La Crosse Tribune Property Transfers Database</h1><p>Explore reported transfers in La Crosse, Jackson, Trempealeau, Monroe, Vernon and Buffalo counties.</p>
-<p id="status" role="status">Loading records…</p><section class="filters"><label>Search names, address or parcel <input id="search" type="search" placeholder="Name, street or parcel number"></label>
+<p id="status" role="status">Loading records…</p><section class="filters"><label>Search property address or parcel <input id="search" type="search" placeholder="Street address or parcel number"></label>
 <label>County <select id="county"><option value="">All counties</option></select></label><label>Municipality <select id="municipality"><option value="">All municipalities</option></select></label>
 <label>Transfer type <select id="type"><option value="">All transfer types</option></select></label><label>Property use <select id="use"><option value="">All property uses</option></select></label>
 <label>Recorded from <input id="from" type="date"></label><label>Through <input id="to" type="date"></label>
 <label>Minimum sale price <input id="min" type="number" min="0" step="1"></label><label>Maximum sale price <input id="max" type="number" min="0" step="1"></label>
 <label>Sort <select id="sort"><option value="new">Newest recorded</option><option value="old">Oldest recorded</option><option value="high">Highest reported sale price</option></select></label>
 <button id="apply">Search</button><button id="clear">Clear filters</button></section>
+<p>Search matches property addresses, parcel numbers, municipalities and counties.</p>
 <p id="count"></p><div class="scroll"><table role="table"><thead><tr><th>Recorded</th><th>Property</th><th>Parties</th><th>Reported sale price</th><th>Transfer</th></tr></thead><tbody id="results"></tbody></table></div><p id="pagination"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></p>
 <article><h2>About these records</h2><p id="method"></p><p>Zero is a reported value, not an estimated sale price. Estimated value is a separate field. Transfers include gifts, trusts, estate-related transactions and corrections as well as sales. Legal municipalities may differ from mailing cities. Older records may use broader transfer categories.</p><p>Source: <a href="https://www.revenue.wi.gov/Pages/RETR/Home.aspx" target="_blank" rel="noopener">Wisconsin Department of Revenue real estate transfer returns</a>. Information is as reported; inclusion does not independently verify the transaction, every party or parcel, or the location.</p></article>
 <script>
