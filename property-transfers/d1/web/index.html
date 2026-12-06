@@ -45,7 +45,7 @@ th:nth-child(1){width:13%}th:nth-child(2){width:23%}th:nth-child(3){width:27%}th
 <label>Minimum sale price <input id="min" type="number" min="0" step="1"></label><label>Maximum sale price <input id="max" type="number" min="0" step="1"></label>
 <label>Sort <select id="sort"><option value="new">Newest recorded</option><option value="old">Oldest recorded</option><option value="high">Highest reported sale price</option></select></label>
 <button id="apply">Search</button><button id="clear">Clear filters</button></section>
-<p>Search matches property addresses, parcel numbers, municipalities and counties.</p>
+<p>Search matches property addresses, parcel numbers, municipalities and counties. Party names appear in results but are not searched.</p>
 <p id="count"></p><div class="scroll"><table role="table"><thead><tr><th>Recorded</th><th>Property</th><th>Parties</th><th>Reported sale price</th><th>Transfer</th></tr></thead><tbody id="results"></tbody></table></div><p id="pagination"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></p>
 <article><h2>About these records</h2><p id="method"></p><p>Zero is a reported value, not an estimated sale price. Estimated value is a separate field. Transfers include gifts, trusts, estate-related transactions and corrections as well as sales. Legal municipalities may differ from mailing cities. Older records may use broader transfer categories.</p><p>Source: <a href="https://www.revenue.wi.gov/Pages/RETR/Home.aspx" target="_blank" rel="noopener">Wisconsin Department of Revenue real estate transfer returns</a>. Information is as reported; inclusion does not independently verify the transaction, every party or parcel, or the location.</p></article>
 <script>
