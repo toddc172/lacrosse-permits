@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Restaurant inspection uploads</title>
+<style>body{font:17px system-ui;max-width:850px;margin:35px auto;padding:20px;color:#183248;background:#f5f7fa}section{background:white;padding:24px;border-radius:12px;margin:20px 0}button,input{font:inherit;padding:10px;margin:6px}button{background:#174d70;color:white;border:0;border-radius:5px;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap}li{margin:15px 0}a{color:#174d70}.import-failure{border:2px solid #a12622;background:#fff2f0;color:#74201c;padding:16px;border-radius:8px;margin:16px 0;overflow-wrap:anywhere}.import-failure h3{margin:0 0 10px}.import-failure li{margin:8px 0}[hidden]{display:none!important}</style>
+<h1>Restaurant inspection uploads</h1><p>La Crosse Tribune · La Crosse County restaurant inspections</p>
+<section id="signin"><label>Newsroom upload password <input id="password" type="password" autocomplete="current-password"></label><button id="login">Sign in</button></section>
+<section id="workspace" hidden><h2>Add an inspection report</h2><p>Select one or more original La Crosse County inspection workbooks (.xlsx). Keep the original filename. Food and recreation reports can be submitted separately; historical workbooks are also supported.</p>
+<input id="file" type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="review">Review selected files</button><pre id="summary" aria-live="polite"></pre><button id="approve" disabled>Approve for next import</button><p>Approval stores the original workbooks for the publishing job. The publisher must validate it again before publication. Staff do not need GitHub access. Review changed versions of previously submitted reports with the editor before approval.</p><h2>Upload history</h2><div id="import-failure" class="import-failure" role="alert" aria-atomic="true" hidden><h3>Failed import — GitHub review required</h3><p>The following source files failed import:</p><ul id="failed-files"></ul><p>Review and resolve these failures in GitHub Actions before importing additional files. Uploaded files remain stored.</p><a href="https://github.com/toddc172/lacrosse-permits/actions/workflows/restaurant-inspections.yml" target="_blank" rel="noopener noreferrer">Review inspection imports in GitHub</a></div><p>Uploaded source files are retained. If an upload is rejected, check the GitHub Actions import log for details.</p><p id="lastRun"></p><button id="refresh">Refresh status</button><ul id="history"></ul><button id="logout">Sign out</button></section><p id="message" role="status"></p>
+<script>
+// Client-side workbook preflight only. The publishing job must revalidate all inputs.
+const MAX_FILE = 8 * 1024 * 1024, MAX_XML = 200 * 1024 * 1024;
+const required = ['Source Database Name','Name','Facility Type','Facility Address','Facility City','Facility Zip Code','Inspection Type','Facility County','Inspection Date','Viol Code','Viol Corrected Set','Viol Critical Set','Viol Description','Viol Observations','Viol Repeat','Viol Section','Viol Corrective Actions'];
+const dateFields = ['Inspection Date','Complaint Date','Next Inspection','Release Date'];
+const tidy = v => typeof v === 'string' ? v.trim() || null : v ?? null;
+const keyPart = v => String(v ?? '').trim().replace(/\s+/g,' ').toUpperCase();
+const key = (row, names) => names.map(h => keyPart(row(h))).join('|');
+function dateValue(v, epoch){
+  if(v == null) return null;
+  const s=String(v).trim(); let d;
+  if(typeof v==='number' || (/^\d+(?:\.\d+)?$/.test(s) && Number(s)>20000)){
+    d=new Date(epoch+Math.floor(Number(s))*86400000);
+    if(!Number.isFinite(d.getTime())) throw Error('Invalid Excel date.');
+    return d.toISOString().slice(0,10);
+  }
+  let m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s);
+  let y,mo,day;
+  if(m){y=Number(m[3]);if(y<100)y+=2000;mo=Number(m[1]);day=Number(m[2]);}
+  else {m=/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/.exec(s);if(!m)throw Error('Unrecognized date: '+s);y=Number(m[1]);mo=Number(m[2]);day=Number(m[3]);}
+  d=new Date(0); d.setUTCFullYear(y,mo-1,day); d.setUTCHours(0,0,0,0);
+  if(d.getUTCFullYear()!==y||d.getUTCMonth()!==mo-1||d.getUTCDate()!==day)throw Error('Invalid calendar date: '+s);
+  return d.toISOString().slice(0,10);
+}
+function xml(bytes){const doc=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');if(doc.getElementsByTagName('parsererror').length)throw Error('Damaged workbook XML.');return doc;}
+const tags=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+const cellText=node=>tags(node,'t').map(t=>t.textContent||'').join('');
+async function inflate(bytes, limit){
+  if(typeof DecompressionStream==='undefined')throw Error('Use a current Chrome or Edge browser to review this workbook.');
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();const chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('Workbook exceeds the declared uncompressed size.');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}
+  const out=new Uint8Array(size);let p=0;for(const c of chunks){out.set(c,p);p+=c.length;}return out;
+}
+async function unzip(buffer){
+  const b=new Uint8Array(buffer),v=new DataView(buffer),u16=p=>v.getUint16(p,true),u32=p=>v.getUint32(p,true);let end=-1;
+  for(let p=b.length-22;p>=Math.max(0,b.length-65557);p--){if(u32(p)===0x06054b50&&p+22+u16(p+20)===b.length){end=p;break;}}
+  if(end<0||u16(end+4)!==0||u16(end+6)!==0)throw Error('Select an original, unencrypted .xlsx workbook.');
+  const n=u16(end+10),dirSize=u32(end+12),dir=u32(end+16);if(n>10000||dir+dirSize>end)throw Error('Unsupported workbook ZIP structure.');
+  let p=dir,total=0;const files=new Map(),names=new Set(),decoder=new TextDecoder();
+  for(let i=0;i<n;i++){
+    if(p+46>dir+dirSize||u32(p)!==0x02014b50)throw Error('Damaged ZIP directory.');
+    const flags=u16(p+8),method=u16(p+10),packed=u32(p+20),size=u32(p+24),nl=u16(p+28),xl=u16(p+30),cl=u16(p+32),local=u32(p+42);
+    const next=p+46+nl+xl+cl;if(next>dir+dirSize)throw Error('Damaged ZIP entry.');
+    const name=decoder.decode(b.subarray(p+46,p+46+nl));p=next;total+=size;
+    if(total>MAX_XML)throw Error('Uncompressed workbook exceeds 200 MB.');
+    if(names.has(name))throw Error('Duplicate ZIP entry.');names.add(name);
+    if(flags&1)throw Error('Password-protected workbooks are not supported.');
+    if(!/^xl\/(workbook\.xml|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(name))continue;
+    if(local+30>dir||u32(local)!==0x04034b50)throw Error('Damaged ZIP entry.');
+    const start=local+30+u16(local+26)+u16(local+28);if(start+packed>dir)throw Error('Damaged ZIP entry.');
+    const data=b.subarray(start,start+packed);
+    const unpacked=method===0?data:method===8?await inflate(data,size):null;
+    if(!unpacked||unpacked.length!==size)throw Error('Unsupported or damaged workbook compression.');files.set(name,unpacked);
+  }
+  if(!files.has('xl/workbook.xml'))throw Error('Workbook XML not found.');return files;
+}
+function sheetRows(bytes,shared){
+  return tags(xml(bytes),'row').map(row=>({number:row.getAttribute('r'),cells:new Map(tags(row,'c').map(c=>{
+    const ref=/^([A-Z]+)\d+$/.exec(c.getAttribute('r')||'');if(!ref)throw Error('Invalid cell reference.');
+    const t=c.getAttribute('t'),raw=tags(c,'v')[0]?.textContent;let value=null;
+    if(t==='inlineStr')value=cellText(c);else if(raw!=null){
+      if(t==='s'){if(!Number.isInteger(Number(raw))||shared[Number(raw)]===undefined)throw Error('Invalid shared string.');value=shared[Number(raw)];}
+      else if(t==='b')value=raw==='1';else if(t==='e')throw Error('Excel cell error at '+c.getAttribute('r')+': '+raw);
+      else if(t==='str'||t==='d')value=raw;else value=raw.trim()!==''&&Number.isFinite(Number(raw))?Number(raw):raw;
+    }return [ref[1],tidy(value)];
+  }))}));
+}
+async function reviewWorkbook(buffer){
+  const files=await unzip(buffer),shared=files.has('xl/sharedStrings.xml')?tags(xml(files.get('xl/sharedStrings.xml')),'si').map(cellText):[];
+  const props=tags(xml(files.get('xl/workbook.xml')),'workbookPr')[0];
+  const epoch=['1','true'].includes(props?.getAttribute('date1904'))?Date.UTC(1904,0,1):Date.UTC(1899,11,30);
+  const inspections=new Map(),dates=[],facilities=new Set();let rows=0,tables=0,violationCount=0;
+  for(const [path,bytes] of files){
+    if(!/^xl\/worksheets\/sheet\d+\.xml$/.test(path))continue;
+    let header=null;
+    for(const {number,cells} of sheetRows(bytes,shared)){
+      if(!header){const h=new Map(Array.from(cells,([c,v])=>[String(v??'').trim(),c]));if(!['Source Database Name','Name','Inspection Date'].every(x=>h.has(x)))continue;
+        const missing=required.filter(x=>!h.has(x));if(missing.length)throw Error('Missing required columns: '+missing.join(', '));header=h;tables++;continue;}
+      const get=h=>cells.get(header.get(h))??null;
+      if(get('Name')===null&&get('Inspection Date')===null)continue;
+      if(!get('Name')||!get('Inspection Date')||!get('Facility Type')||!get('Inspection Type'))throw Error(path+' row '+number+': incomplete inspection identity.');
+      if(keyPart(get('Facility County'))!=='LA CROSSE'||keyPart(get('Source Database Name'))!=='LA CROSSE EHS LIVE')throw Error(path+' row '+number+': unrecognized source database or county.');
+      let date;try{for(const h of dateFields){const d=dateValue(get(h),epoch);if(h==='Inspection Date')date=d;}}catch(e){throw Error(path+' row '+number+': '+e.message);}
+      const id=key(get,['Name','Facility Address','Facility City','Facility Type'])+'|'+date+'|'+keyPart(get('Inspection Type'));
+      facilities.add(key(get,['Name','Facility Address','Facility City']));
+      if(!inspections.has(id)){inspections.set(id,new Set());dates.push(date);}
+      const vfields=required.slice(9);
+      if(vfields.some(h=>Boolean(get(h)))){const sig=key(get,['Viol Code','Viol Description','Viol Observations','Viol Corrective Actions']);const seen=inspections.get(id);if(!seen.has(sig)){seen.add(sig);violationCount++;}}
+      rows++;
+    }
+  }
+  if(!rows)throw Error('No inspection table found in this workbook.');dates.sort();
+  return {rows,tables,inspections:inspections.size,facilities:facilities.size,violations:violationCount,first:dates[0],last:dates.at(-1)};
+}
+
+
+const $=id=>document.getElementById(id);let prepared=null, busy=false;
+async function api(path,options={}){const r=await fetch(path,options);const b=await r.json();if(!r.ok){if(r.status===401&&path!=='/login'){$('signin').hidden=false;$('workspace').hidden=true;}throw Error(b.error||'Request failed.');}return b;}
+function notice(s){$('message').textContent=s;}
+function setBusy(flag){busy=flag;$('file').disabled=flag;$('review').disabled=flag;$('approve').disabled=flag||!prepared;}
+async function history(){
+  const b=await api('/files');
+  $('signin').hidden=true;$('workspace').hidden=false;
+  $('history').replaceChildren();$('failed-files').replaceChildren();
+  const failed=b.files.filter(f=>f.state==='rejected');
+  $('import-failure').hidden=failed.length===0;
+  for(const f of failed){
+    const li=document.createElement('li');
+    li.textContent=f.name+' — Failed import. '+(f.message||'Review the import log in GitHub Actions.')+' Upload ID: '+f.id;
+    $('failed-files').append(li);
+  }
+  for(const f of b.files){
+    const li=document.createElement('li');
+    li.textContent=f.name+' — '+(f.state==='rejected'?'failed import — GitHub review required':f.state)+'. '+f.message;
+    $('history').append(li);
+  }
+  if(!b.files.length)$('history').textContent='No uploads yet.';
+  $('lastRun').textContent=b.last_run?'Last publishing check: '+new Date(b.last_run).toLocaleString('en-US'):'No publishing check yet.';
+}
+
+$('login').onclick=async()=>{try{await api('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});$('password').value='';await history();notice('Signed in.');}catch(e){notice(e.message);}};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('login').click();});
+$('file').onchange=()=>{prepared=null;$('approve').disabled=true;$('summary').textContent='';notice('Select Review selected files to check the workbooks.');};
+$('review').onclick=async()=>{if(busy)return;prepared=null;$('summary').textContent='';setBusy(true);try{
+  const selected=Array.from($('file').files);if(!selected.length||selected.length>25)throw Error('Select 1–25 original .xlsx reports.');
+  if(selected.reduce((n,f)=>n+f.size,0)>32*1024*1024)throw Error('Select smaller batches (32 MiB total).');
+  const reviewed=[],lines=[];
+  for(const f of selected){
+    if(!/\.xlsx$/i.test(f.name)||f.size>MAX_FILE)throw Error('Each original workbook must be .xlsx and no larger than 8 MiB.');
+    notice('Reading '+f.name+'…');const raw=await f.arrayBuffer();let s;try{s=await reviewWorkbook(raw);}catch(e){throw Error(f.name+': '+e.message);}
+    reviewed.push({name:f.name,raw});lines.push(f.name+'\nInspection dates: '+s.first+' to '+s.last+'\n'+s.rows.toLocaleString('en-US')+' source rows; '+s.inspections.toLocaleString('en-US')+' unique inspections; '+s.facilities.toLocaleString('en-US')+' facilities; '+s.violations.toLocaleString('en-US')+' unique violations in this workbook.');
+  }
+  prepared=reviewed;$('summary').textContent=lines.join('\n\n')+'\n\nCounts describe each workbook, not new database records. The publishing job checks duplicates across all reports.';
+  notice('Reviewed '+reviewed.length+' workbook(s). Review the counts, then approve the import.');
+}catch(e){notice('Review failed: '+e.message);}finally{setBusy(false);}};
+$('approve').onclick=async()=>{if(busy||!prepared||!prepared.length)return;setBusy(true);let stored=0,duplicates=0;try{
+  while(prepared.length){const f=prepared[0];notice('Storing '+f.name+'…');const b=await api('/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(f.name),'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},body:f.raw});if(b.duplicate)duplicates++;else stored++;prepared.shift();}
+  prepared=null;$('file').value='';$('summary').textContent='';notice('Stored '+stored+' workbook(s); '+duplicates+' already stored. Publication follows a successful publishing run.');
+  try{await history();}catch(e){notice('Workbooks stored; history could not refresh: '+e.message);}
+}catch(e){notice('Upload interrupted: '+stored+' stored, '+duplicates+' already present. '+e.message+' Select Approve to retry remaining files.');}finally{setBusy(false);}};
+$('refresh').onclick=()=>history().catch(e=>notice(e.message));$('logout').onclick=async()=>{try{await api('/logout',{method:'POST'});location.reload();}catch(e){notice(e.message);}};history().catch(()=>{});
+
+</script></html>

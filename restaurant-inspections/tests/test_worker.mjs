@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const dir=new URL('../cloudflare/',import.meta.url);
+const code=readFileSync(new URL('worker.js',dir),'utf8');
+const page=readFileSync(new URL('upload-page.html',dir),'utf8');
+const template=readFileSync(new URL('worker-template.mjs',dir),'utf8');
+// Generated worker must match its source, independent of JSON serializer escaping.
+const nl=code.indexOf('\n');assert.equal(JSON.parse(code.slice('const PAGE = '.length,nl-1)),page);assert.equal(code.slice(nl+1),template);
+assert.equal(spawnSync(process.execPath,['--input-type=module','--check'],{input:code}).status,0);
+const worker=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default;
+class KV{constructor(){this.values=new Map();this.meta=new Map();} async get(k,t){const v=this.values.get(k);if(v===undefined)return null;return t==='json'?JSON.parse(v):v;}async put(k,v,opts={}){this.values.set(k,v);if(opts.metadata)this.meta.set(k,opts.metadata);}async list({prefix}){return {keys:[...this.meta].filter(([k])=>k.startsWith(prefix)).map(([name,metadata])=>({name,metadata})),list_complete:true};}}
+const env={FILES:new KV(),UPLOAD_PASSWORD:'test-not-real-password',SESSION_SECRET:'test-not-real-session-secret-32-bytes-long'};
+const origin='https://example.test';let cookie='';
+const req=(path,method='GET',body,headers={})=>worker.fetch(new Request(origin+path,{method,body,headers:{...(method!=='GET'?{Origin:origin}:{}),Cookie:cookie,...headers}}),env);
+assert.equal((await req('/files')).status,401);
+assert.equal((await req('/login','POST',JSON.stringify({password:'wrong'}))).status,401);
+const login=await req('/login','POST',JSON.stringify({password:env.UPLOAD_PASSWORD}),{'Content-Type':'application/json'});assert.equal(login.status,200);assert.match(login.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);cookie=login.headers.get('Set-Cookie').split(';')[0];
+assert.equal((await req('/files')).status,200);
+const content=new Uint8Array(25);content.set([80,75,3,4]);
+const headers={'X-Filename':encodeURIComponent('Original Report.xlsx'),'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+const rejected=await req('/upload','POST',content,{...headers,Origin:'https://other.test'});assert.equal(rejected.status,403);
+const invalid=await req('/upload','POST',content,{...headers,'X-Filename':'../bad.xlsx'});assert.equal(invalid.status,400);
+const ok=await req('/upload','POST',content,headers);assert.equal(ok.status,200);const body=await ok.json();assert.ok(body.id);
+assert.equal((await (await req('/upload','POST',content,headers)).json()).duplicate,true);
+let history=await (await req('/files')).json();assert.equal(history.files.length,1);assert.equal(history.files[0].state,'stored');
+await env.FILES.put('control:status',JSON.stringify({files:{[body.id]:{state:'rejected',message:'Editor review required.'}},last_run:'2027-01-01T00:00:00Z'}));history=await (await req('/files')).json();assert.equal(history.files[0].state,'rejected');
+assert.equal((await req('/delete','POST',JSON.stringify({id:body.id}))).status,403);assert.ok(await env.FILES.get('uploads/'+body.id));
+assert.equal((await req('/logout','POST')).status,200);cookie='';assert.equal((await req('/files')).status,401);
+console.log('Worker authentication, origin, upload, duplicate, status and retention tests passed.');

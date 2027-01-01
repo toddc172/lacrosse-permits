@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "name": "January 2026 Inspections and Violations Report.xlsx",
+      "sha256": "82fdf9827abaf7eac8c69feb829e50b4472a536b36ab18b144228424292a37af",
+      "id": "10fe0fd5cd19ce518f28ab11ca4f63fe7219c561ae1798ce1994087d55ff6f4a",
+      "bytes": 53626
+    },
+    {
+      "name": "LCHD Facility Inspections 10.2026.xlsx",
+      "sha256": "6a1ef140baa0cd14ff012e835bcff161c54e77c3b3594fc9a4d95bd2dc7e8e99",
+      "id": "6f5ac0e21f382941deedf35781563e30ddabedbf33558155f3dda62fb3875fb6",
+      "bytes": 51302
+    },
+    {
+      "name": "LCHD Facility Inspections 2025.xlsx",
+      "sha256": "ac15eb4fcf2a97a674dd5939f11b95c640286593b79f039bc45346ed74cc06b5",
+      "id": "0210100fe5a52f199689bff677a38409fb846cdc89901254ce4a4ded5d2b3c7a",
+      "bytes": 436088
+    },
+    {
+      "name": "LCHD Food and Rec Facility Inspection 09.2026.xlsx",
+      "sha256": "fdc0aff738954991abb661384a1ce4599e9e81c80763895740964794ecaa2bc5",
+      "id": "4a122503845851dc741138a88673b0fe489bf6903364a85d16673efa4e0a4d77",
+      "bytes": 38183
+    },
+    {
+      "name": "LCHD Food Facility Inspection 02.2026.xlsx",
+      "sha256": "5ec81fb514d1cf9bd7cfc3270083e641b30a8e424e667a775f2b33c21dcf22b7",
+      "id": "f51c16dca028213be26342abe1f5627bd610a6cce05edb7153232e5f8ba7a6f5",
+      "bytes": 35612
+    },
+    {
+      "name": "LCHD Food Facility Inspection 03.2026.xlsx",
+      "sha256": "3d6cd8b082d395c97fdfe4fffcade27973ec90970c469e4a51b64b4694e923df",
+      "id": "94cf98e00fec4983bfdcd677c3967d7dafff2a777dfd15dcb18a7f2d73cbd960",
+      "bytes": 25362
+    },
+    {
+      "name": "LCHD Food Facility Inspection 04.2026.xlsx",
+      "sha256": "5b48301059af14774459320b7cbda698b5189903472729917099fb15934e065e",
+      "id": "fb1f046fa34991acacfcb45fe62b0a4531f3a486844a1ea5c86d88de17db5b18",
+      "bytes": 26630
+    },
+    {
+      "name": "LCHD Food Facility Inspection 05.2026.xlsx",
+      "sha256": "e6855ac707899ab688c201a5bb4af72703bcc163f984ec5c3d3556c523421b1f",
+      "id": "9162c312766918867b085f075dd9119e94d412e847cff250c3ad615273e0cb04",
+      "bytes": 31032
+    },
+    {
+      "name": "LCHD Food Facility Inspections 06.2026.xlsx",
+      "sha256": "eb0c3bbfa27df080590bfa028a0990cbb155806c881f67ac49c2f18c2ee04c1b",
+      "id": "3c2caebaebc9272a30a2a0aaa400e4dca58a5feb1bd49ca7ea6b7bc0f2391a35",
+      "bytes": 39217
+    },
+    {
+      "name": "LCHD Food Facility Inspections 07.2026.xlsx",
+      "sha256": "3fed28fe790c2946f7cac96fc4c6b3766339e4cf3e71e0855cc5a49b8d29bf17",
+      "id": "725e2ae023dbafb27aebf84c8681d0131b47535aa4044004e59db313287f7645",
+      "bytes": 34322
+    },
+    {
+      "name": "LCHD Food Facility Inspections 08.2026.xlsx",
+      "sha256": "779aea5edef83e35a3d1fb273f03502121bf522ae4e9d36882af61a6ffd7498d",
+      "id": "e43567230afa97dfda8088dd6e80a8ce5064102e2f51b56f013d863e3966b0fa",
+      "bytes": 33937
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 02.2026.xlsx",
+      "sha256": "928bc4f2e98b2e359dd3533b6daa7af44acbdf432bd0237138e86b7863a530f8",
+      "id": "bbb6ced95b7210fcde9fdc2f3ddb3a26c407242c8e3a2120d18d9dd2ffa8e6a7",
+      "bytes": 21479
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 03.2026.xlsx",
+      "sha256": "5349e6e85f03f0211afcfd8ebcd40320b13d59667b18f7d1f063a3911221abd2",
+      "id": "f9e08ba6a1a0ccbd4f8ef222e1428811b97c9550bbeb3c5177a84b1ef96d6382",
+      "bytes": 20686
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 04.2026.xlsx",
+      "sha256": "cc0e4c50a632d2d9c8f2060d2cec1331da413db70a922928e8a167077b064ae1",
+      "id": "43090ec707eb11348a070a96e051460d3bd8c73b9d0f97ea69e0803d68522ba5",
+      "bytes": 23717
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 05.2026.xlsx",
+      "sha256": "dafba8151e18cb256f52557dc70fc5d357aa925bd375301e45eaf8341c8c481d",
+      "id": "b8c1f986a575b502933b89d7b31c28bce18fea2ce0a9bbc5040fa225b13bedfa",
+      "bytes": 22804
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 06.2026.xlsx",
+      "sha256": "1ea96ac1ed668c106bdb4f08a09e53da814612f6e76fa79f7f1bed31eda8a617",
+      "id": "987f1d117f6300ff68c0f16dc6de0c9bcd9f6e23050ebe2cc31e7908d1447af0",
+      "bytes": 27162
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 07.2026.xlsx",
+      "sha256": "458eb0f9543515df618bf8d3f40a25166001eb16b8de6819b06a5c4777bc8fb1",
+      "id": "00a6a205fae8a44b27da93ed17223cd6e9a44b1bb17777169c44e49cc59d3927",
+      "bytes": 29246
+    },
+    {
+      "name": "LCHD Rec Facility Inspection 08.2026.xlsx",
+      "sha256": "0124e0de87d2f9ff8e278c79d0f564a0681f89d19ae66610122889faf2b24160",
+      "id": "50137d23563a1f1af3fa46f93863f64598f8fafd6d1f7dcb25d73a0aad631d47",
+      "bytes": 23354
+    }
+  ],
+  "summary": {
+    "inspections": 1124,
+    "facilities": 677,
+    "violations": 2847,
+    "first_date": "2025-01-02",
+    "last_date": "2026-10-30",
+    "months": 22,
+    "facility_types": 32,
+    "default_start": "2025-11-01",
+    "default_end": "2026-10-30",
+    "default_inspections": 540,
+    "by_month": {
+      "2025-01": 52,
+      "2025-02": 64,
+      "2025-03": 62,
+      "2025-04": 64,
+      "2025-05": 60,
+      "2025-06": 65,
+      "2025-07": 62,
+      "2025-08": 51,
+      "2025-09": 35,
+      "2025-10": 69,
+      "2025-11": 44,
+      "2025-12": 46,
+      "2026-01": 60,
+      "2026-02": 38,
+      "2026-03": 22,
+      "2026-04": 38,
+      "2026-05": 38,
+      "2026-06": 60,
+      "2026-07": 58,
+      "2026-08": 44,
+      "2026-09": 36,
+      "2026-10": 56
+    }
+  },
+  "record_digest": "071fa77e674615cdcff2009cbe68a7f2d45c6e1d8520ef4f8d10db0fb51109c1",
+  "known_conflicts": [
+    "0244f6c05f7e010b20d73c954d0e2d04bf0ca0a8ae3c008c623762571ff9fc01",
+    "1a4c701e55355f040c14c7f8b4da18dd78d7ee8b39cc9a0c445b2e6d2786c851",
+    "1e815681bdab616db7e9d4c5823c0decd64261a5a9e35f7c55f7c6429050d3a2",
+    "221f78cabe3dc997cff5663a8c8e5fece449ccfbb87cf1f1e42ed659884abbad",
+    "39bd807ce933cb92d840bd5c7bd4286ba49d7eceb450880717edbb4d2fb29102",
+    "522d0dfaf2f9c1dd5c9aba034eaf465b7db82df01b1ceca6fa6d72472823f5c6",
+    "5a0b018274850b2a30c3aef8892abad68c285d2aaceb4f8807dea31d179c6f90",
+    "6b651083cba7f3b1519b8baf4d2373c5eae3207ac20cf1fab14cd05098a11691",
+    "7fabd2cbce83f308bb5cb84aa3111140aaa1f0c296e91932ecebe4b1241e070a",
+    "bef17cacc90c5a2fefb8db56a8a3b6cbf83eef6a834f118e1c5d7a8f6a811ca6",
+    "c9c414c9f23fa2ac79be1913b408ac012ee272f15b0988e6d5962bc794d5224a"
+  ]
+}

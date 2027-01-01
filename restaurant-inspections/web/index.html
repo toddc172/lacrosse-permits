@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>La Crosse County restaurant inspections</title>
+<style>
+:root{--ink:#171717;--muted:#666;--line:#d9d9d9;--soft:#f5f5f3;--paper:#fff;--accent:#8b1e22;--accent-dark:#671519;--warn:#8a4b08;--good:#17613a;--max:1100px;font-family:Arial,Helvetica,sans-serif}
+html,body{width:100%;max-width:100%;overflow-x:hidden}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.45}.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:24px clamp(12px,2.5vw,18px) 40px}.kicker{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;margin:0 0 10px}.deck{max-width:820px;color:#444;font-size:1.05rem;margin:0 0 18px}.source-note{font-size:.82rem;color:var(--muted);margin-top:8px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}.stat{border-top:3px solid var(--ink);padding:9px 0}.stat strong{display:block;font-size:1.65rem;line-height:1.1}.stat span{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.controls{border:1px solid var(--line);background:var(--soft);padding:14px;margin:20px 0}.search-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}.search-row .search{grid-column:span 2}.control label{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.035em;margin-bottom:4px;color:#444}.control input,.control select{width:100%;border:1px solid #aaa;background:#fff;color:var(--ink);font:inherit;padding:10px;border-radius:2px}.toggles{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.9rem}.toggles label{display:flex;align-items:center;gap:7px}.result-line{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:20px 0 8px}.result-line h2{font-size:1rem;margin:0}.result-line button{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:4px}.cards{border-top:1px solid var(--line)}details.card{border-bottom:1px solid var(--line)}details.card>summary{list-style:none;cursor:pointer;padding:16px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}details.card>summary::-webkit-details-marker{display:none}.facility{font-family:Georgia,'Times New Roman',serif;font-size:1.2rem;font-weight:700;overflow-wrap:anywhere}.meta{display:flex;flex-wrap:wrap;gap:5px 12px;color:#555;font-size:.86rem;margin-top:3px}.count{text-align:right;font-weight:700;white-space:nowrap}.count small{display:block;font-weight:400;color:var(--muted)}.body{padding:0 4px 18px}.inspection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;border-top:1px solid #eee;padding-top:12px;margin-bottom:14px;font-size:.9rem}.inspection-grid div strong{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)} .lc-inspection-badge{display:inline-block!important;border:1px solid #aaa!important;border-radius:999px!important;padding:2px 7px!important;font-size:.72rem!important;font-weight:700!important;line-height:1.25!important;vertical-align:middle!important;text-decoration:none!important;text-shadow:none!important;box-shadow:none!important;background:#fff!important;color:#333!important}.lc-inspection-badge.priority{border-color:#9b1c1c!important;background:#fff1f1!important;color:#7f1010!important}.lc-inspection-badge.foundation{border-color:#9a5700!important;background:#fff7e8!important;color:#6d3d00!important}.lc-inspection-badge.core{border-color:#666!important;background:#f2f2f2!important;color:#222!important}.lc-inspection-badge.corrected{border-color:#27724a!important;background:#eef8f2!important;color:#145332!important}.lc-inspection-badge.repeat{border-color:#8a4b08!important;background:#fff5e8!important;color:#6d3603!important}.lc-inspection-badge.followup{background:#fff4df!important;border-color:#ad6b13!important;color:#6d3603!important}.violations{display:grid;gap:10px}.violation{background:#fafafa;border-left:3px solid #aaa;padding:11px 12px}.violation.priority{border-left-color:#9b1c1c}.violation.foundation{border-left-color:#a56200}.violation h3{font-size:.96rem;margin:5px 0}.v-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.v-code{font-weight:700;font-size:.78rem;color:#555}.violation p{margin:6px 0;font-size:.9rem;overflow-wrap:anywhere}.violation .label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-right:4px}.none{color:var(--muted);font-style:italic}.empty{padding:28px 8px;color:var(--muted);text-align:center}.admin{display:none;margin-top:30px;border:2px dashed #999;padding:16px;background:#fffdf7}.admin.active,.admin:target{display:block}.admin h2{margin:0 0 6px;font-size:1.2rem}.dropzone{margin:12px 0;border:2px dashed #aaa;padding:22px 14px;text-align:center;background:#fff}.file-picker{display:block;width:100%;margin:10px 0 4px;padding:10px;border:1px solid #aaa;background:#fff;font:inherit}.file-help{font-size:.82rem;color:var(--muted);margin:4px 0 0}.dropzone.drag{border-color:var(--accent);background:#fff7f7}.admin-actions{display:flex;flex-wrap:wrap;gap:8px}.btn{border:1px solid var(--ink);background:var(--ink);color:white;font-weight:700;padding:9px 12px;cursor:pointer}.btn.secondary{background:white;color:var(--ink)}.log{font-family:Consolas,monospace;font-size:.78rem;white-space:pre-wrap;background:#f5f5f5;padding:10px;margin-top:10px;max-height:180px;overflow:auto}.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;color:var(--muted);font-size:.78rem}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.search-row .search{grid-column:1/-1}.inspection-grid{grid-template-columns:1fr 1fr}.toggles{gap:10px 14px}}@media(max-width:520px){.wrap{padding:18px 12px 30px}.search-row{grid-template-columns:1fr}.search-row .search{grid-column:auto}.inspection-grid{grid-template-columns:1fr}details.card>summary{grid-template-columns:1fr}.count{text-align:left;white-space:normal}.stats{gap:8px}.result-line{align-items:center}.toggles{display:grid;grid-template-columns:1fr}.toggles label{width:100%}}
+#exportStatus{display:inline-block;margin-left:8px;font-size:.9rem} #downloadHtml[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">La Crosse Tribune database</div>
+    <h1>La Crosse County restaurant inspections</h1>
+    <p class="deck">Search inspection reports by facility, location and violation. Each inspection appears once, with individual violations grouped beneath it.</p>
+    <p class="source-note">Source: La Crosse County inspection reports. The source report includes food establishments as well as lodging, pools, taverns and other regulated facilities. Database view timeline defaults to the most recent 12 months of inspections.</p>
+  </header>
+
+  <section class="stats" aria-label="Database summary">
+    <div class="stat"><strong id="statInspections">—</strong><span>Inspections</span></div>
+    <div class="stat"><strong id="statFacilities">—</strong><span>Facilities</span></div>
+    <div class="stat"><strong id="statViolations">—</strong><span>Violations</span></div>
+    <div class="stat"><strong id="statDates">—</strong><span>Database range</span></div>
+  </section>
+
+  <section class="controls" aria-label="Search and filters">
+    <div class="search-row">
+      <div class="control search"><label for="q">Search</label><input id="q" type="search" placeholder="Facility, address, violation, code…" value=""></div>
+      <div class="control"><label for="startDate">Start date</label><input id="startDate" type="date" aria-label="Inspection start date"></div>
+      <div class="control"><label for="endDate">End date</label><input id="endDate" type="date" aria-label="Inspection end date"></div>
+      <div class="control"><label for="city">City</label><select id="city"><option value="">All cities</option></select></div>
+      <div class="control"><label for="type">Facility type</label><select id="type"><option value="">All facility types</option></select></div>
+    </div>
+    <div class="toggles">
+      <label><input id="withViolations" type="checkbox"> Only inspections with violations</label>
+      <label><input id="followup" type="checkbox"> Follow-up required</label>
+      <label>Sort <select id="sort"><option value="violations" selected="">Most violations</option><option value="newest">Newest first</option><option value="name">Facility A-Z</option></select></label>
+    </div>
+  </section>
+
+  <div class="result-line"><h2 id="resultCount">Loading…</h2><button id="clearFilters" type="button">Clear filters</button></div>
+  <main id="cards" class="cards"></main>
+
+  <footer class="footer">Data reflect the inspection report as published. “Corrected during inspection” indicates the source report says the issue was corrected at the time of inspection. Search results should not be interpreted as a ranking of facilities.</footer>
+</div>
+
+<script>
+(async () => {
+'use strict';
+let db;
+try {
+  const response = await fetch('./inspections.json', {cache:'no-cache'});
+  if (!response.ok) throw new Error('HTTP '+response.status);
+  db = await response.json();
+  if (!Array.isArray(db.inspections)) throw new Error('Invalid inspection dataset');
+} catch (err) {
+  document.getElementById('resultCount').textContent='Inspection data temporarily unavailable';
+  document.getElementById('cards').textContent='Please reload the page to try again.';
+  console.error('Unable to load inspection data',err);
+  return;
+}
+const els = Object.fromEntries(['q','startDate','endDate','city','type','withViolations','followup','sort','cards','resultCount','clearFilters','statInspections','statFacilities','statViolations','statDates'].map(id=>[id,document.getElementById(id)]));
+const fmtDate = iso => { if(!iso) return '—'; const [y,m,d]=iso.split('-').map(Number); return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(y,m-1,d)); };
+const esc = v => String(v ?? '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const norm = v => String(v ?? '').trim().toLowerCase();
+const facilityKey = x => [x.name,x.address,x.city].map(norm).join('|');
+let heightTimer;
+function populateSelect(select, values, labeler=v=>v){ const current=select.value; [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=labeler(v);select.appendChild(o)}); if([...select.options].some(o=>o.value===current)) select.value=current; }
+function recentMonths(count=12){ return [...new Set(db.inspections.map(x=>x.inspectionDate).filter(Boolean).map(d=>d.slice(0,7)))].sort().slice(-count); }
+function databaseDateBounds(){ const dates=db.inspections.map(x=>x.inspectionDate).filter(Boolean).sort(); return dates.length?{min:dates[0],max:dates.at(-1)}:{min:'',max:''}; }
+function defaultDateRange(){ const months=recentMonths(12); const bounds=databaseDateBounds(); return {start:months.length?months[0]+'-01':bounds.min,end:bounds.max}; }
+function applyDefaultDateRange(){ const r=defaultDateRange(); els.startDate.value=r.start; els.endDate.value=r.end; }
+function refreshFilters(){ ['city','type'].forEach(id=>{ while(els[id].options.length>1) els[id].remove(1); }); populateSelect(els.city,db.inspections.map(x=>x.city)); populateSelect(els.type,db.inspections.map(x=>x.facilityType)); const bounds=databaseDateBounds(); els.startDate.min=bounds.min; els.startDate.max=bounds.max; els.endDate.min=bounds.min; els.endDate.max=bounds.max; if(!els.startDate.value||!els.endDate.value) applyDefaultDateRange(); }
+function refreshStats(){ const d=db.inspections; const dates=d.map(x=>x.inspectionDate).filter(Boolean).sort(); const violations=d.reduce((n,x)=>n+x.violations.length,0); els.statInspections.textContent=d.length.toLocaleString(); els.statFacilities.textContent=new Set(d.map(facilityKey)).size.toLocaleString(); els.statViolations.textContent=violations.toLocaleString(); els.statDates.textContent=dates.length?`${fmtDate(dates[0])}–${fmtDate(dates.at(-1))}`:'—'; }
+function searchable(x){ return [x.name,x.facilityType,x.address,x.city,x.zip,x.inspectionType,x.enforcement,...x.violations.flatMap(v=>[v.code,v.category,v.description,v.observations,v.correctiveAction])].map(norm).join(' '); }
+function violationClass(v){ const c=norm(v.category); if(c==='priority item'||c==='critical') return 'priority'; if(c==='priority foundation item') return 'foundation'; if(c==='core item') return 'core'; return ''; }
+function badgeForCategory(v){ const c=String(v.category??'').trim(); if(!c || /^\d+$/.test(c)) return ''; const cls=violationClass(v); return `<span class="lc-inspection-badge ${cls}">${esc(c)}</span>`; }
+function violationHtml(v){ const cls=violationClass(v); const corrected=norm(v.corrected).includes('corrected')?'<span class="lc-inspection-badge corrected">Corrected during inspection</span>':''; const repeat=norm(v.repeat)==='repeat'?'<span class="lc-inspection-badge repeat">Repeat</span>':''; return `<article class="violation ${cls}"><div class="v-head">${badgeForCategory(v)}${corrected}${repeat}${v.code?`<span class="v-code">${esc(v.code)}</span>`:''}</div>${v.description?`<h3>${esc(v.description)}</h3>`:''}${v.observations?`<p><span class="label">Observed:</span>${esc(v.observations)}</p>`:''}${v.correctiveAction?`<p><span class="label">Corrective action:</span>${esc(v.correctiveAction)}</p>`:''}</article>`; }
+function cardHtml(x){ const follow=norm(x.followupRequired)==='yes'?'<span class="lc-inspection-badge followup">Follow-up required</span>':''; const addr=[x.address,x.city,x.zip].filter(Boolean).join(', '); const body=x.violations.length?`<div class="violations">${x.violations.map(violationHtml).join('')}</div>`:'<p class="none">No violation was listed for this inspection.</p>'; return `<details class="card"><summary><div><div class="facility">${esc(x.name)}</div><div class="meta"><span>${esc(x.facilityType||'Facility')}</span><span>${esc(addr)}</span>${follow}</div></div><div class="count">${x.violations.length} ${x.violations.length===1?'violation':'violations'}<small>${fmtDate(x.inspectionDate)}</small></div></summary><div class="body"><div class="inspection-grid"><div><strong>Inspection type</strong>${esc(x.inspectionType||'—')}</div><div><strong>Status</strong>${esc(x.enforcement||'—')}</div><div><strong>Follow-up required</strong>${esc(x.followupRequired||'—')}</div></div>${body}</div></details>`; }
+function render(){ const q=norm(els.q.value); let list=db.inspections.filter(x=>{ if(q && !searchable(x).includes(q)) return false; if(els.startDate.value && x.inspectionDate<els.startDate.value) return false; if(els.endDate.value && x.inspectionDate>els.endDate.value) return false; if(els.city.value && x.city!==els.city.value) return false; if(els.type.value && x.facilityType!==els.type.value) return false; if(els.withViolations.checked && !x.violations.length) return false; if(els.followup.checked && norm(x.followupRequired)!=='yes') return false; return true; }); if(els.sort.value==='violations') list.sort((a,b)=>b.violations.length-a.violations.length||b.inspectionDate.localeCompare(a.inspectionDate)); else if(els.sort.value==='name') list.sort((a,b)=>a.name.localeCompare(b.name)||b.inspectionDate.localeCompare(a.inspectionDate)); else list.sort((a,b)=>b.inspectionDate.localeCompare(a.inspectionDate)||a.name.localeCompare(b.name)); els.resultCount.textContent=`${list.length.toLocaleString()} ${list.length===1?'inspection':'inspections'}`; els.cards.innerHTML=list.length?list.map(cardHtml).join(''):'<div class="empty">No inspections match those filters.</div>'; queueEmbedHeight(); }
+['q','startDate','endDate','city','type','withViolations','followup','sort'].forEach(id=>els[id].addEventListener(id==='q'?'input':'change',render));
+els.clearFilters.addEventListener('click',()=>{els.q.value='';applyDefaultDateRange();els.city.value='';els.type.value='';els.withViolations.checked=false;els.followup.checked=false;els.sort.value='violations';render();});
+refreshFilters(); refreshStats(); render();
+
+// Let an iframe host resize this graphic to its rendered content height.
+function reportEmbedHeight(){
+  if(window.parent===window) return;
+  const height=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight));
+  window.parent.postMessage({type:'lacrosse-inspections-height',height},'*');
+}
+function queueEmbedHeight(){ clearTimeout(heightTimer); heightTimer=setTimeout(reportEmbedHeight,50); }
+window.addEventListener('load',queueEmbedHeight);
+window.addEventListener('resize',queueEmbedHeight);
+if('ResizeObserver' in window){ new ResizeObserver(queueEmbedHeight).observe(document.body); }
+document.addEventListener('toggle',queueEmbedHeight,true);
+})();
+</script>
+
+</body></html>

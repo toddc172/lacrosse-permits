@@ -1,0 +1,8 @@
+name = "lacrosse-restaurant-inspections-upload"
+main = "worker.js"
+compatibility_date = "2026-11-12"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "REPLACE_WITH_INSPECTIONS_KV_NAMESPACE_ID"
