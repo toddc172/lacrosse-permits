@@ -55,19 +55,19 @@ Validate source counts, schemas, record identities and publication results. Inve
 GitHub Actions configuration (maintainers)
 Configuration is under Settings > Secrets and variables > Actions. The following names document the production workflow contracts. Values, especially secrets, must be managed in GitHub or Cloudflare rather than written here.
 Scope	Repository variables	Repository secrets
-Shared	`CLOUDFLARE_ACCOUNT_ID`	`CLOUDFLARE_API_TOKEN`
-Permits	`CLOUDFLARE_KV_NAMESPACE_ID`, `CLOUDFLARE_PAGES_PROJECT`	Uses shared token
-Property transfers	`TRANSFERS_KV_NAMESPACE_ID`, `TRANSFERS_D1_DATABASE_ID`, `TRANSFERS_D1_ENABLED`	`TRANSFERS_D1_API_TOKEN` plus shared token
-Restaurant inspections	`INSPECTIONS_KV_NAMESPACE_ID`, `INSPECTIONS_PAGES_PROJECT`, `INSPECTIONS_ENABLED`	Uses shared token
-`TRANSFERS_D1_ENABLED=true` and `INSPECTIONS_ENABLED=true` enable their scheduled production jobs. Manual runs remain available when those schedules are disabled. Enable inspections only after confirming the live reader and BLOX cutover. The inspection workflow also reads existing resource identifiers to guard against accidental cross-database deployment. Preserve shared settings when maintaining any one database. Historical variables that are no longer required by a production workflow should not be removed without reviewing their external references.
+Shared	`CLOUDFLARE\_ACCOUNT\_ID`	`CLOUDFLARE\_API\_TOKEN`
+Permits	`CLOUDFLARE\_KV\_NAMESPACE\_ID`, `CLOUDFLARE\_PAGES\_PROJECT`	Uses shared token
+Property transfers	`TRANSFERS\_KV\_NAMESPACE\_ID`, `TRANSFERS\_D1\_DATABASE\_ID`, `TRANSFERS\_D1\_ENABLED`	`TRANSFERS\_D1\_API\_TOKEN` plus shared token
+Restaurant inspections	`INSPECTIONS\_KV\_NAMESPACE\_ID`, `INSPECTIONS\_PAGES\_PROJECT`, `INSPECTIONS\_ENABLED`	Uses shared token
+`TRANSFERS\_D1\_ENABLED=true` and `INSPECTIONS\_ENABLED=true` enable their scheduled production jobs. Manual runs remain available when those schedules are disabled. Enable inspections only after confirming the live reader and BLOX cutover. The inspection workflow also reads existing resource identifiers to guard against accidental cross-database deployment. Preserve shared settings when maintaining any one database. Historical variables that are no longer required by a production workflow should not be removed without reviewing their external references.
 Repository guide
 Path	Purpose
 `.github/workflows/`	Three independent scheduled/manual publishing workflows
 `PUBLISHING.md`	Permits setup, publication and newsroom operations
 `MAINTENANCE.md`	Permit parser maintenance, validation and approved headline
 `AGENTS.md`	Repository instructions for the approved permit presentation
-`publish_permits.py`, `cloudflare_client.py`	Permit publisher and shared Cloudflare client
-`permit_data.py`, `config/`	Permit parsing entry point, reviewed municipality and report schema configuration
+`publish\_permits.py`, `cloudflare\_client.py`	Permit publisher and shared Cloudflare client
+`permit\_data.py`, `config/`	Permit parsing entry point, reviewed municipality and report schema configuration
 `web/index.html`, `public/permits.json`	Permit reader source and already-public validated data
 `cloudflare/`	Permit upload page, builder and associated tests; full deployed Worker source is not in this repository snapshot
 `property-transfers/`	Transfer parsers, staff Worker, D1 schema, publisher, reader/API and tests
@@ -77,19 +77,19 @@ Run the relevant tests before committing code changes. These checks do not requi
 Permits (repository root; install parser requirements first):
 ```sh
 python -m pip install -r requirements-publisher.txt
-python -m unittest discover -s tests -p test_publisher.py -q
+python -m unittest discover -s tests -p test\_publisher.py -q
 ```
 Property transfers (from `property-transfers/`):
 ```sh
-python -m unittest discover -s tests -p 'test_*.py' -q
-python -m unittest discover -s d1/tests -p test_d1.py -q
-node tests/test_worker.mjs
-node d1/tests/test_worker.mjs
+python -m unittest discover -s tests -p 'test\_\*.py' -q
+python -m unittest discover -s d1/tests -p test\_d1.py -q
+node tests/test\_worker.mjs
+node d1/tests/test\_worker.mjs
 ```
 Restaurant inspections (from `restaurant-inspections/`):
 ```sh
-python -m unittest discover -s tests -p 'test_*.py' -q
-node tests/test_worker.mjs
+python -m unittest discover -s tests -p 'test\_\*.py' -q
+node tests/test\_worker.mjs
 ```
-Regenerate the appropriate Worker assets when editing their HTML or templates. For transfers, rebuild the generated public reader/Worker with `python d1/build_worker.py` from the transfers directory. For inspections, run `python cloudflare/build_worker.py` from the inspections directory before deploying the updated uploader Worker. For permit schema or upload-page changes, follow `MAINTENANCE.md` and deploy matching components. Never deploy placeholder resource IDs from Wrangler templates.
+Regenerate the appropriate Worker assets when editing their HTML or templates. For transfers, rebuild the generated public reader/Worker with `python d1/build\_worker.py` from the transfers directory. For inspections, run `python cloudflare/build\_worker.py` from the inspections directory before deploying the updated uploader Worker. For permit schema or upload-page changes, follow `MAINTENANCE.md` and deploy matching components. Never deploy placeholder resource IDs from Wrangler templates.
 Keep production changes scoped to the database being maintained. Preserve the public interface and editorial rules unless a change has been approved. Verify the appropriate workflow, upload history, public URL and BLOX embed after deployment. For rollback, source corrections or a failed import, follow the relevant database-specific README or publishing instructions before modifying live resources.
